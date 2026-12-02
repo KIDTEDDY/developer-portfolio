@@ -1,0 +1,31 @@
+
+# Environment and private configuration
+.env
+.env.*
+!.env.example
+
+# Logs
+storage/logs/
+*.log
+
+# Dependencies
+/vendor/
+node_modules/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+.DS_Store
+
+# IDE settings
+.vscode/
+.idea/
+
+# Database backups
+*.sql.zip
+*.sql.gz
+
+# Private admin setup script
+database/create-admin.php
+*~
