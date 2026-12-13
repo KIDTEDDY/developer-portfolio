@@ -19,7 +19,7 @@ $allowedTypes = [
     'image/webp' => 'webp'
 ];
 
-$maxFileSize = 2 * 1024 * 1024; // 2 MB
+$maxFileSize = 2 * 1024 * 1024;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -50,7 +50,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         } else {
 
-            // Validate uploaded image
             if (
                 isset($_FILES['image']) &&
                 $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE
@@ -173,90 +172,426 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Add Project | DevPortfolio</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #171717;
+            color: #e5e7eb;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            color: #f8fafc;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #1e293b;
+            color: #cbd5e1;
+            padding: 11px 18px;
+            border-radius: 8px;
+            border: 1px solid #3a3a3a;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .back-btn:hover {
+            background: #3a3a3a;
+            color: white;
+        }
+
+        .form-card {
+            background: #242424;
+            border: 1px solid #3a3a3a;
+            border-radius: 14px;
+            padding: 32px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-heading {
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #3a3a3a;
+        }
+
+        .form-heading h2 {
+            font-size: 19px;
+            margin-bottom: 7px;
+            color: #f8fafc;
+        }
+
+        .form-heading p {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-bottom: 22px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .required {
+            color: #ffffff;
+        }
+
+        input[type="text"],
+        input[type="url"],
+        textarea {
+            width: 100%;
+            background: #171717;
+            color: #f8fafc;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            padding: 13px 15px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #a3a3a3;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 140px;
+            line-height: 1.6;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            background: #171717;
+            color: #94a3b8;
+            border: 1px dashed #475569;
+            border-radius: 8px;
+            padding: 13px;
+            font-size: 13px;
+        }
+
+        input[type="file"]::file-selector-button {
+            background: #383838;
+            color: #67e8f9;
+            border: none;
+            padding: 9px 13px;
+            border-radius: 6px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #a3a3a3;
+        }
+
+        .featured-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #171717;
+            border: 1px solid #3a3a3a;
+            padding: 16px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .featured-box input {
+            width: 17px;
+            height: 17px;
+            accent-color: #ffffff;
+            cursor: pointer;
+        }
+
+        .featured-box label {
+            cursor: pointer;
+        }
+
+        .featured-box small {
+            display: block;
+            color: #a3a3a3;
+            font-size: 12px;
+            font-weight: normal;
+            margin-top: 4px;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 14px 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 12px;
+            padding-top: 25px;
+            border-top: 1px solid #3a3a3a;
+        }
+
+        .cancel-btn,
+        .save-btn {
+            text-decoration: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .cancel-btn {
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #3a3a3a;
+        }
+
+        .cancel-btn:hover {
+            background: #3a3a3a;
+        }
+
+        .save-btn {
+            background: #ffffff;
+            color: #082f49;
+            border: none;
+        }
+
+        .save-btn:hover {
+            background: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(6, 182, 212, 0.2);
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 25px 14px;
+            }
+
+            .form-card {
+                padding: 22px 17px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .page-header h1 {
+                font-size: 23px;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .cancel-btn,
+            .save-btn {
+                text-align: center;
+                width: 100%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="/assets/css/admin.css?v=3">
 </head>
 
 <body>
 
-    <h1>Add New Project</h1>
+<div class="container">
 
-    <p>Enter your project information below.</p>
+    <div class="page-header">
+        <div>
+            <h1>Add New Project</h1>
+            <p>Create and publish a new project in your portfolio.</p>
+        </div>
 
-    <?php if ($error): ?>
-        <p style="color:red;">
-            <?= e($error) ?>
-        </p>
-    <?php endif; ?>
+        <a href="index.php" class="back-btn">
+            ← Back to Projects
+        </a>
+    </div>
 
-    <form method="POST" enctype="multipart/form-data">
+    <div class="form-card">
 
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= e(csrfToken()) ?>"
-        >
+        <div class="form-heading">
+            <h2>Project Information</h2>
+            <p>Complete the information below to add your project.</p>
+        </div>
 
-        <p>
-            <label>Project Title</label><br>
+        <?php if ($error): ?>
+            <div class="error-message">
+                <?= e($error) ?>
+            </div>
+        <?php endif; ?>
+
+        <form method="POST" enctype="multipart/form-data">
+
             <input
-                type="text"
-                name="title"
-                placeholder="Example: Student Management System"
-                required
+                type="hidden"
+                name="csrf_token"
+                value="<?= e(csrfToken()) ?>"
             >
-        </p>
 
-        <p>
-            <label>Project Description</label><br>
-            <textarea
-                name="description"
-                rows="5"
-                placeholder="Describe your project..."
-            ></textarea>
-        </p>
+            <div class="form-grid">
 
-        <p>
-            <label>Project Image (JPG, PNG, WebP)</label><br>
-            <input
-                type="file"
-                name="image"
-                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-            >
-            <small>Maximum image size: 2 MB.</small>
-        </p>
+                <div class="form-group full-width">
+                    <label>
+                        Project Title <span class="required">*</span>
+                    </label>
 
-        <p>
-            <label>Live Project URL</label><br>
-            <input
-                type="url"
-                name="project_url"
-                placeholder="https://example.com"
-            >
-        </p>
+                    <input
+                        type="text"
+                        name="title"
+                        placeholder="Example: Student Management System"
+                        value="<?= e($_POST['title'] ?? '') ?>"
+                        required
+                    >
+                </div>
 
-        <p>
-            <label>GitHub Repository URL</label><br>
-            <input
-                type="url"
-                name="github_url"
-                placeholder="https://github.com/username/project"
-            >
-        </p>
+                <div class="form-group full-width">
+                    <label>Project Description</label>
 
-        <p>
-            <label>
-                <input type="checkbox" name="featured" value="1">
-                Mark as Featured Project
-            </label>
-        </p>
+                    <textarea
+                        name="description"
+                        rows="5"
+                        placeholder="Describe your project, its purpose and main features..."
+                    ><?= e($_POST['description'] ?? '') ?></textarea>
+                </div>
 
-        <button type="submit">Save Project</button>
+                <div class="form-group full-width">
+                    <label>Project Image</label>
 
-    </form>
+                    <input
+                        type="file"
+                        name="image"
+                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    >
 
-    <p>
-        <a href="index.php">Back to Projects</a>
-    </p>
+                    <span class="help-text">
+                        Supported formats: JPG, PNG and WebP. Maximum size: 2 MB.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label>Live Project URL</label>
+
+                    <input
+                        type="url"
+                        name="project_url"
+                        placeholder="https://example.com"
+                        value="<?= e($_POST['project_url'] ?? '') ?>"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>GitHub Repository URL</label>
+
+                    <input
+                        type="url"
+                        name="github_url"
+                        placeholder="https://github.com/username/project"
+                        value="<?= e($_POST['github_url'] ?? '') ?>"
+                    >
+                </div>
+
+                <div class="form-group full-width">
+                    <div class="featured-box">
+                        <input
+                            type="checkbox"
+                            name="featured"
+                            value="1"
+                            id="featured"
+                            <?= isset($_POST['featured']) ? 'checked' : '' ?>
+                        >
+
+                        <label for="featured">
+                            Mark as Featured Project
+                            <small>
+                                Featured projects can appear prominently on your portfolio homepage.
+                            </small>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <a href="index.php" class="cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="save-btn">
+                    + Save Project
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
 
 </body>
 </html>
-

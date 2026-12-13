@@ -27,12 +27,12 @@ if (!$certificate) {
 
 $error = '';
 
-// Delete certificate
+// Delete certificate only after POST confirmation
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!verifyCsrfToken($_POST['csrf_token'] ?? null)) {
 
-        $error = 'Invalid form submission.';
+        $error = 'Invalid form submission. Please try again.';
 
     } else {
 
@@ -54,36 +54,226 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Delete Certificate | DevPortfolio</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #171717;
+            color: #e5e7eb;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .delete-container {
+            width: 100%;
+            max-width: 520px;
+            background: #242424;
+            border: 1px solid #3a3a3a;
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.3);
+        }
+
+        .warning-icon {
+            width: 65px;
+            height: 65px;
+            background: rgba(239, 68, 68, 0.12);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin-bottom: 22px;
+        }
+
+        h1 {
+            font-size: 25px;
+            margin-bottom: 12px;
+            color: #f9fafb;
+        }
+
+        .description {
+            color: #94a3b8;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .certificate-details {
+            background: #171717;
+            border: 1px solid #3a3a3a;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .certificate-details h3 {
+            color: #ffffff;
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .certificate-details p {
+            color: #cbd5e1;
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        .certificate-details p:last-child {
+            margin-bottom: 0;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .warning-text {
+            color: #fca5a5;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 13px 18px;
+            border-radius: 8px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s ease;
+        }
+
+        .btn-delete {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #b91c1c;
+        }
+
+        .btn-cancel {
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #3a3a3a;
+        }
+
+        .btn-cancel:hover {
+            background: #3a3a3a;
+            color: white;
+        }
+
+        @media (max-width: 480px) {
+            .delete-container {
+                padding: 25px 20px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="/assets/css/admin.css?v=3">
 </head>
 
 <body>
 
-    <h1>Delete Certificate</h1>
+    <div class="delete-container">
 
-    <?php if ($error): ?>
-        <p style="color:red;"><?= e($error) ?></p>
-    <?php endif; ?>
+        <div class="warning-icon">!</div>
 
-    <p>
-        Are you sure you want to delete this certificate?
-    </p>
+        <h1>Delete Certificate</h1>
 
-    <h3><?= e($certificate['title']) ?></h3>
+        <p class="description">
+            Are you sure you want to delete this certificate?
+            Please review its information before continuing.
+        </p>
 
-    <form method="POST">
+        <?php if ($error): ?>
 
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= e(csrfToken()) ?>"
-        >
+            <div class="error-message">
+                <?= e($error) ?>
+            </div>
 
-        <button type="submit">Yes, Delete Certificate</button>
+        <?php endif; ?>
 
-        <a href="index.php">Cancel</a>
+        <div class="certificate-details">
 
-    </form>
+            <h3><?= e($certificate['title']) ?></h3>
+
+            <p>
+                <strong>Organization:</strong>
+                <?= e($certificate['issuing_organization']) ?>
+            </p>
+
+            <p>
+                <strong>Issue Date:</strong>
+                <?= !empty($certificate['issue_date'])
+                    ? e(formatDate($certificate['issue_date']))
+                    : 'Not specified' ?>
+            </p>
+
+        </div>
+
+        <p class="warning-text">
+            Warning: This action cannot be undone.
+        </p>
+
+        <form method="POST">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= e(csrfToken()) ?>"
+            >
+
+            <div class="actions">
+
+                <button type="submit" class="btn btn-delete">
+                    Yes, Delete Certificate
+                </button>
+
+                <a href="index.php" class="btn btn-cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
 
 </body>
 </html>

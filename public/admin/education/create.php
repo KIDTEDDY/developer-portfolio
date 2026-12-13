@@ -11,6 +11,13 @@ $pdo = $database->connect();
 
 $error = '';
 
+$institution = '';
+$qualification = '';
+$field = '';
+$startDate = '';
+$endDate = '';
+$description = '';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!verifyCsrfToken($_POST['csrf_token'] ?? null)) {
@@ -96,104 +103,391 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Add Education | DevPortfolio</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #171717;
+            color: #e5e7eb;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #f8fafc;
+            margin-bottom: 9px;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .form-card {
+            background: #242424;
+            border: 1px solid #3a3a3a;
+            border-radius: 14px;
+            padding: 30px;
+        }
+
+        .form-title {
+            font-size: 19px;
+            color: #f8fafc;
+            margin-bottom: 8px;
+        }
+
+        .form-description {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 28px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 13px 15px;
+            background: #171717;
+            color: #f8fafc;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+        }
+
+        input[type="date"] {
+            color-scheme: dark;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.6;
+        }
+
+        .hint {
+            color: #a3a3a3;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+            font-size: 14px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .save-btn,
+        .back-btn {
+            display: inline-block;
+            padding: 13px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .save-btn {
+            background: #ffffff;
+            color: #082f49;
+            flex: 1;
+        }
+
+        .save-btn:hover {
+            background: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .back-btn {
+            background: #3a3a3a;
+            color: #cbd5e1;
+        }
+
+        .back-btn:hover {
+            background: #3a3a3a;
+            color: white;
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #a3a3a3;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 650px) {
+
+            body {
+                padding: 25px 14px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .form-card {
+                padding: 22px 17px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .save-btn,
+            .back-btn {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+    <link rel="stylesheet" href="/assets/css/admin.css?v=3">
 </head>
 
 <body>
 
-    <h1>Add Education</h1>
+<div class="container">
 
-    <p>Enter your academic information below.</p>
+    <div class="header">
 
-    <?php if ($error): ?>
-
-        <p style="color:red;">
-            <?= e($error) ?>
-        </p>
-
-    <?php endif; ?>
-
-    <form method="POST">
-
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= e(csrfToken()) ?>"
-        >
+        <h1>Add Education</h1>
 
         <p>
-            <label>Institution</label><br>
+            Add your academic background, qualifications and educational achievements.
+        </p>
+
+    </div>
+
+    <div class="form-card">
+
+        <h2 class="form-title">Academic Information</h2>
+
+        <p class="form-description">
+            Complete the form below to add an education record to your portfolio.
+        </p>
+
+        <?php if ($error): ?>
+
+            <div class="error-message">
+                <?= e($error) ?>
+            </div>
+
+        <?php endif; ?>
+
+        <form method="POST">
 
             <input
-                type="text"
-                name="institution"
-                placeholder="Example: Injibara University"
-                required
+                type="hidden"
+                name="csrf_token"
+                value="<?= e(csrfToken()) ?>"
             >
-        </p>
 
-        <p>
-            <label>Qualification</label><br>
+            <div class="form-grid">
 
-            <input
-                type="text"
-                name="qualification"
-                placeholder="Example: Bachelor's Degree"
-                required
-            >
-        </p>
+                <div class="form-group full-width">
 
-        <p>
-            <label>Field of Study</label><br>
+                    <label for="institution">
+                        Institution Name
+                    </label>
 
-            <input
-                type="text"
-                name="field_of_study"
-                placeholder="Example: Software Engineering"
-                required
-            >
-        </p>
+                    <input
+                        type="text"
+                        id="institution"
+                        name="institution"
+                        placeholder="Example: Injibara University"
+                        value="<?= e($institution) ?>"
+                        required
+                    >
 
-        <p>
-            <label>Start Date</label><br>
+                    <p class="hint">
+                        Enter the name of your university, college or school.
+                    </p>
 
-            <input
-                type="date"
-                name="start_date"
-                required
-            >
-        </p>
+                </div>
 
-        <p>
-            <label>End Date (leave empty if currently studying)</label><br>
+                <div class="form-group">
 
-            <input
-                type="date"
-                name="end_date"
-            >
-        </p>
+                    <label for="qualification">
+                        Qualification
+                    </label>
 
-        <p>
-            <label>Description</label><br>
+                    <input
+                        type="text"
+                        id="qualification"
+                        name="qualification"
+                        placeholder="Example: Bachelor's Degree"
+                        value="<?= e($qualification) ?>"
+                        required
+                    >
 
-            <textarea
-                name="description"
-                rows="5"
-                placeholder="Describe your education..."
-            ></textarea>
-        </p>
+                </div>
 
-        <button type="submit">Save Education</button>
+                <div class="form-group">
 
-    </form>
+                    <label for="field_of_study">
+                        Field of Study
+                    </label>
 
-    <p>
-        <a href="index.php">Back to Education</a>
+                    <input
+                        type="text"
+                        id="field_of_study"
+                        name="field_of_study"
+                        placeholder="Example: Software Engineering"
+                        value="<?= e($field) ?>"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="start_date">
+                        Start Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="start_date"
+                        name="start_date"
+                        value="<?= e($startDate) ?>"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="end_date">
+                        End Date (Optional)
+                    </label>
+
+                    <input
+                        type="date"
+                        id="end_date"
+                        name="end_date"
+                        value="<?= e($endDate) ?>"
+                    >
+
+                    <p class="hint">
+                        Leave empty if you are currently studying.
+                    </p>
+
+                </div>
+
+                <div class="form-group full-width">
+
+                    <label for="description">
+                        Description
+                    </label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="5"
+                        placeholder="Describe your academic experience, achievements or activities..."
+                    ><?= e($description) ?></textarea>
+
+                    <p class="hint">
+                        Add relevant academic achievements or other details.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="save-btn">
+                    Save Education
+                </button>
+
+                <a href="index.php" class="back-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <p class="footer-note">
+        DevPortfolio Admin Panel · Education Management
     </p>
 
-</body>
+</div>
 
+</body>
 </html>

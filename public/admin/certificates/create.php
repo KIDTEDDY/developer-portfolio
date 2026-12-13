@@ -11,6 +11,11 @@ $pdo = $database->connect();
 
 $error = '';
 
+$title = '';
+$organization = '';
+$issueDate = '';
+$certificateUrl = '';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!verifyCsrfToken($_POST['csrf_token'] ?? null)) {
@@ -21,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $title = trim($_POST['title'] ?? '');
         $organization = trim($_POST['issuing_organization'] ?? '');
-        $issueDate = $_POST['issue_date'] ?? '';
+        $issueDate = trim($_POST['issue_date'] ?? '');
         $certificateUrl = trim($_POST['certificate_url'] ?? '');
 
         if ($title === '') {
@@ -83,76 +88,303 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Add Certificate | DevPortfolio</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #171717;
+            color: #e5e7eb;
+            min-height: 100vh;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            color: #f9fafb;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .form-card {
+            background: #242424;
+            border: 1px solid #3a3a3a;
+            border-radius: 14px;
+            padding: 30px;
+        }
+
+        .form-title {
+            font-size: 20px;
+            color: #ffffff;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #e2e8f0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .required {
+            color: #f87171;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            background: #171717;
+            color: #f9fafb;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.12);
+        }
+
+        input::placeholder {
+            color: #a3a3a3;
+        }
+
+        input[type="date"] {
+            color-scheme: dark;
+        }
+
+        .help-text {
+            color: #a3a3a3;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+            font-size: 14px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            text-align: center;
+        }
+
+        .btn-save {
+            background: #ffffff;
+            color: #082f49;
+        }
+
+        .btn-save:hover {
+            background: #ffffff;
+        }
+
+        .btn-cancel {
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #3a3a3a;
+        }
+
+        .btn-cancel:hover {
+            background: #3a3a3a;
+            color: white;
+        }
+
+        @media (max-width: 550px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .form-card {
+                padding: 22px 17px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="/assets/css/admin.css?v=3">
 </head>
 
 <body>
 
-    <h1>Add New Certificate</h1>
+    <div class="container">
 
-    <p>Enter your certificate information below.</p>
+        <div class="header">
 
-    <?php if ($error): ?>
-        <p style="color:red;">
-            <?= e($error) ?>
-        </p>
-    <?php endif; ?>
+            <h1>Add New Certificate</h1>
 
-    <form method="POST">
+            <p>
+                Add your professional certificates, achievements,
+                and credentials to your portfolio.
+            </p>
 
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= e(csrfToken()) ?>"
-        >
+        </div>
 
-        <p>
-            <label>Certificate Title</label><br>
+        <div class="form-card">
 
-            <input
-                type="text"
-                name="title"
-                placeholder="Example: PHP Programming Certificate"
-                required
-            >
-        </p>
+            <h2 class="form-title">Certificate Information</h2>
 
-        <p>
-            <label>Issuing Organization</label><br>
+            <?php if ($error): ?>
 
-            <input
-                type="text"
-                name="issuing_organization"
-                placeholder="Example: Coursera"
-                required
-            >
-        </p>
+                <div class="error-message">
+                    <?= e($error) ?>
+                </div>
 
-        <p>
-            <label>Issue Date</label><br>
+            <?php endif; ?>
 
-            <input
-                type="date"
-                name="issue_date"
-            >
-        </p>
+            <form method="POST">
 
-        <p>
-            <label>Certificate URL</label><br>
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= e(csrfToken()) ?>"
+                >
 
-            <input
-                type="url"
-                name="certificate_url"
-                placeholder="https://example.com/certificate"
-            >
-        </p>
+                <div class="form-group">
 
-        <button type="submit">Save Certificate</button>
+                    <label for="title">
+                        Certificate Title <span class="required">*</span>
+                    </label>
 
-    </form>
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        placeholder="Example: PHP Programming Certificate"
+                        value="<?= e($title) ?>"
+                        required
+                    >
 
-    <p>
-        <a href="index.php">Back to Certificates</a>
-    </p>
+                </div>
+
+                <div class="form-group">
+
+                    <label for="issuing_organization">
+                        Issuing Organization <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="issuing_organization"
+                        name="issuing_organization"
+                        placeholder="Example: Coursera, Udemy, Google"
+                        value="<?= e($organization) ?>"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="issue_date">
+                        Issue Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="issue_date"
+                        name="issue_date"
+                        value="<?= e($issueDate) ?>"
+                    >
+
+                    <p class="help-text">
+                        Select the date when you received this certificate.
+                    </p>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="certificate_url">
+                        Certificate URL
+                    </label>
+
+                    <input
+                        type="url"
+                        id="certificate_url"
+                        name="certificate_url"
+                        placeholder="https://example.com/certificate"
+                        value="<?= e($certificateUrl) ?>"
+                    >
+
+                    <p class="help-text">
+                        Add a public verification link if your certificate has one.
+                    </p>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn btn-save">
+                        Save Certificate
+                    </button>
+
+                    <a href="index.php" class="btn btn-cancel">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
 
 </body>
 </html>

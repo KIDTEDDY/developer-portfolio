@@ -56,6 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Delete Setting | DevPortfolio</title>
+    <link rel="stylesheet" href="/assets/css/admin.css?v=3">
 </head>
 
 <body>

@@ -29,3 +29,4 @@ node_modules/
 # Private admin setup script
 database/create-admin.php
 *~
+database.local.php

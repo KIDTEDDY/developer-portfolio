@@ -141,8 +141,9 @@ $certificates = $stmt->fetchAll();
 
     <div class="container navbar">
 
-        <a href="#home" class="logo">DevPortfolio.</a>
-
+<a href="#home" class="logo">
+TEWODROS Y.
+</a>
         <nav>
 
             <ul class="nav-links">
@@ -176,14 +177,17 @@ $certificates = $stmt->fetchAll();
         <div class="hero-content">
 
             <p class="hero-subtitle">
-                HELLO, I'M A SOFTWARE DEVELOPER
-            </p>
+    		SOFTWARE ENGINEERING STUDENT | ASPIRING SOFTWARE ENGINEER
+	   </p>
 
             <h1>
                 Hi, I'm <span><?= e($name) ?></span>
             </h1>
 
-            <h2><?= e($title) ?></h2>
+            <h2 class="hero-role">
+    <span id="typing-text"></span>
+    <span class="typing-cursor">|</span>
+	   </h2>
 
             <p class="hero-description">
                 <?= e($bio) ?>
@@ -204,7 +208,7 @@ $certificates = $stmt->fetchAll();
 <div class="social-links">
 
     <!-- GitHub Icon -->
-    <a href="https://github.com/KIDTEDDY"
+    <a href="<?= e($profile['github_url'] ?? 'https://github.com/KIDTEDDY') ?>"
        target="_blank"
        rel="noopener noreferrer"
        aria-label="GitHub"
@@ -217,7 +221,7 @@ $certificates = $stmt->fetchAll();
     </a>
 
     <!-- LinkedIn Icon -->
-    <a href="https://www.linkedin.com/in/tewodros-yirga-816976453"
+    <a href="<?= e($profile['linkedin_url'] ?? 'https://www.linkedin.com/in/tewodros-yirga-816976453') ?>"
        target="_blank"
        rel="noopener noreferrer"
        aria-label="LinkedIn"
@@ -249,56 +253,70 @@ $certificates = $stmt->fetchAll();
 </section>
 
     <!-- ABOUT SECTION -->
+<section id="about">
 
-    <section id="about">
+    <div class="container">
 
-        <div class="container">
+        <h2 class="section-title">About Me</h2>
 
-            <h2 class="section-title">About Me</h2>
+        <p class="section-description">
+            <?= nl2br(e(
+                $profile['about_me']
+                ?? 'Welcome to my portfolio. I am passionate about technology and software development.'
+            )) ?>
+        </p>
 
-            <p class="section-description">
-                I am passionate about software development,
-                problem solving, and building useful digital products.
-            </p>
+    </div>
 
-        </div>
+</section>
 
-    </section>
+<!-- SKILLS SECTION -->
+<section id="skills">
+    <div class="container">
+        <h2 class="section-title">My Skills</h2>
 
-    <!-- SKILLS SECTION -->
+        <div class="skills-grid">
 
-    <section id="skills">
+            <?php foreach ($skills as $skill): ?>
 
-        <div class="container">
+                <?php
+                    $percentage = max(
+                        0,
+                        min(100, (int)($skill['proficiency'] ?? 0))
+                    );
+                ?>
 
-            <h2 class="section-title">My Skills</h2>
+                <div class="card skill-card">
 
-            <div class="skills-grid">
+                    <div class="skill-info">
+                        <div>
+                            <h3><?= e($skill['name']) ?></h3>
+                            <p><?= e($skill['category'] ?? '') ?></p>
+                        </div>
 
-                <?php foreach ($skills as $skill): ?>
-
-                    <div class="card">
-
-                        <h3><?= e($skill['name']) ?></h3>
-
-                        <p><?= e($skill['category'] ?? '') ?></p>
-
+                        <span class="skill-percentage">
+                            <?= $percentage ?>%
+                        </span>
                     </div>
 
-                <?php endforeach; ?>
+                    <div class="skill-progress">
+                        <div
+                            class="skill-progress-fill"
+                            style="width: <?= $percentage ?>%;">
+                        </div>
+                    </div>
 
-                <?php if (empty($skills)): ?>
+                </div>
 
-                    <p>Skills will be added soon.</p>
+            <?php endforeach; ?>
 
-                <?php endif; ?>
-
-            </div>
+            <?php if (empty($skills)): ?>
+                <p>Skills will be added soon.</p>
+            <?php endif; ?>
 
         </div>
-
-    </section>
-
+    </div>
+</section>
     <!-- EDUCATION SECTION -->
 
     <section id="education">
@@ -691,4 +709,56 @@ $certificates = $stmt->fetchAll();
 </footer>
 
 </body>
+<script>
+const roles = <?= json_encode(
+    array_values(array_unique(array_filter([
+        $title,
+        'Web Developer',
+        'Backend Developer',
+        'Software Engineer',
+        'Technology Enthusiast',
+        'AI Enthusiast'
+    ]))),
+    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
+) ?>;
+
+const typingElement = document.getElementById('typing-text');
+
+let roleIndex = 0;
+let charIndex = 0;
+let deleting = false;
+
+function typeEffect() {
+
+    const currentRole = roles[roleIndex];
+
+    if (deleting) {
+        charIndex--;
+    } else {
+        charIndex++;
+    }
+
+    typingElement.textContent =
+        currentRole.substring(0, charIndex);
+
+    let speed = deleting ? 45 : 85;
+
+    if (!deleting && charIndex === currentRole.length) {
+        deleting = true;
+        speed = 1600;
+    }
+
+    else if (deleting && charIndex === 0) {
+        deleting = false;
+        roleIndex = (roleIndex + 1) % roles.length;
+        speed = 400;
+    }
+
+    setTimeout(typeEffect, speed);
+}
+
+if (roles.length > 0 && typingElement) {
+    typeEffect();
+}
+</script>
 </html>

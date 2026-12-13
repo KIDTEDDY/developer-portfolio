@@ -1,0 +1,11 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|database|storage)/ - [F,L,NC]
+    RewriteRule ^(\.env|\.git|\.gitignore) - [F,L,NC]
+</IfModule>
+
+<FilesMatch "(\.env|\.sql|\.log|\.bak)$">
+    Require all denied
+</FilesMatch>
