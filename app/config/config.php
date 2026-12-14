@@ -20,8 +20,12 @@ define('UPLOAD_PATH', PUBLIC_PATH . '/uploads');
 // Set timezone
 date_default_timezone_set('Africa/Addis_Ababa');
 
-// Start session
-// Start session
+
+// Diagnose output before session startup
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    if (headers_sent($file, $line)) {
+        error_log("SESSION DEBUG: Output started in {$file} at line {$line}");
+    } else {
+        session_start();
+    }
 }
