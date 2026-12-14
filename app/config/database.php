@@ -29,9 +29,25 @@ class Database
     public function connect(): PDO
     {
         try {
-            $dsn = "mysql:host={$this->host};dbname={$this->database};charset=utf8mb4";
+	$port = getenv('DB_PORT') ?: '3306';
 
-            $pdo = new PDO($dsn . ';port=' . (getenv('DB_PORT') ?: '3306'), $this->username, $this->password, getenv('DB_PORT') ? [PDO::MYSQL_ATTR_SSL_CA => '/etc/ssl/certs/ca-certificates.crt'] : []);
+$dsn = "mysql:host={$this->host};port={$port};dbname={$this->database};charset=utf8mb4";
+
+$options = [];
+
+if (getenv('DB_PORT')) {
+    $options = [
+        PDO::MYSQL_ATTR_SSL_CA => '/etc/ssl/certs/ca-certificates.crt',
+        PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => true
+    ];
+}
+
+$pdo = new PDO(
+    $dsn,
+    $this->username,
+    $this->password,
+    $options
+);
 
             $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);

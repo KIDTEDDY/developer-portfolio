@@ -1,4 +1,3 @@
-
 <?php
 
 // Escape output to prevent HTML injection (XSS)

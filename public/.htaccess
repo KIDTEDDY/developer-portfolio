@@ -1,0 +1,16 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block hidden files and folders
+    RewriteRule (^|/)\. - [F,L]
+
+    # Block backup and temporary files
+    RewriteRule \.(bak|backup|save|tmp|old)$ - [F,L,NC]
+    RewriteRule ^admin\.backup - [F,L,NC]
+</IfModule>
+
+<FilesMatch "\.(bak|backup|save|tmp|old)$">
+    Require all denied
+</FilesMatch>
