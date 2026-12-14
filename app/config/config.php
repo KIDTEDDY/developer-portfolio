@@ -1,4 +1,3 @@
-
 <?php
 
 // Buffer output to prevent accidental output from interfering with headers.
