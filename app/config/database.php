@@ -1,4 +1,3 @@
-
 <?php
 
 class Database
@@ -32,7 +31,7 @@ class Database
         try {
             $dsn = "mysql:host={$this->host};dbname={$this->database};charset=utf8mb4";
 
-            $pdo = new PDO($dsn, $this->username, $this->password);
+            $pdo = new PDO($dsn . ';port=' . (getenv('DB_PORT') ?: '3306'), $this->username, $this->password, getenv('DB_PORT') ? [PDO::MYSQL_ATTR_SSL_CA => '/etc/ssl/certs/ca-certificates.crt'] : []);
 
             $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
