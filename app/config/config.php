@@ -21,6 +21,7 @@ define('UPLOAD_PATH', PUBLIC_PATH . '/uploads');
 date_default_timezone_set('Africa/Addis_Ababa');
 
 // Start session
-if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+// Start session
+if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
