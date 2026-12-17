@@ -129,6 +129,7 @@ $certificates = $stmt->fetchAll();
     <title><?= e($name) ?> | Developer Portfolio</title>
 
     <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/devicon.min.css">
 
 </head>
 
@@ -269,53 +270,61 @@ TEWODROS Y.
 
 </section>
 
+
 <!-- SKILLS SECTION -->
 <section id="skills">
     <div class="container">
-        <h2 class="section-title">My Skills</h2>
+        <h2 class="section-title">My Technical Skills</h2>
 
         <div class="skills-grid">
-
             <?php foreach ($skills as $skill): ?>
-
                 <?php
-                    $percentage = max(
-                        0,
-                        min(100, (int)($skill['proficiency'] ?? 0))
-                    );
+                    $percentage = max(0, min(100, (int)($skill['proficiency'] ?? 0)));
+                    $skillName = strtolower(trim($skill['name']));
+
+                    $icons = [
+                        'php' => ['devicon-php-plain', 'PHP'],
+                        'java' => ['devicon-java-plain', 'Java'],
+                        'mysql' => ['devicon-mysql-plain', 'MySQL'],
+                        'html' => ['devicon-html5-plain', 'HTML5'],
+                        'html & css' => ['devicon-html5-plain', 'HTML5'],
+                        'css' => ['devicon-css3-plain', 'CSS3'],
+                        'javascript' => ['devicon-javascript-plain', 'JavaScript'],
+                        'python' => ['devicon-python-plain', 'Python'],
+                        'git' => ['devicon-git-plain', 'Git'],
+                        'github' => ['devicon-github-original', 'GitHub'],
+                        'git & github' => ['devicon-git-plain', 'Git']
+                    ];
+
+                    $icon = $icons[$skillName] ?? ['devicon-devicon-plain', 'Technology'];
                 ?>
 
                 <div class="card skill-card">
-
-                    <div class="skill-info">
-                        <div>
-                            <h3><?= e($skill['name']) ?></h3>
-                            <p><?= e($skill['category'] ?? '') ?></p>
-                        </div>
-
-                        <span class="skill-percentage">
-                            <?= $percentage ?>%
-                        </span>
+                    <div class="skill-logo">
+                        <i class="<?= e($icon[0]) ?>"></i>
                     </div>
+
+                    <h3><?= e($skill['name']) ?></h3>
+
+                    <span class="skill-percentage">
+                        <?= $percentage ?>%
+                    </span>
 
                     <div class="skill-progress">
-                        <div
-                            class="skill-progress-fill"
-                            style="width: <?= $percentage ?>%;">
+                        <div class="skill-progress-fill"
+                             style="width: <?= $percentage ?>%;">
                         </div>
                     </div>
-
                 </div>
-
             <?php endforeach; ?>
 
             <?php if (empty($skills)): ?>
                 <p>Skills will be added soon.</p>
             <?php endif; ?>
-
         </div>
     </div>
 </section>
+
     <!-- EDUCATION SECTION -->
 
     <section id="education">
