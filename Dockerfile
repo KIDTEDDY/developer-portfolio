@@ -13,6 +13,11 @@ COPY . /var/www/html/
 
 # Remove Git files
 RUN rm -rf /var/www/html/.git
+# Create writable project image upload directory
+RUN mkdir -p /var/www/html/public/uploads/projects \
+    && chown -R www-data:www-data /var/www/html/public/uploads \
+    && chmod -R 775 /var/www/html/public/uploads
+
 
 # Set public as Apache document root
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
