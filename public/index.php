@@ -87,7 +87,7 @@ $bio = $profile['bio'] ?? 'I build modern web applications and digital experienc
 
 // Get skills
 $stmt = $pdo->query(
-    "SELECT * FROM skills ORDER BY id DESC LIMIT 6"
+    "SELECT * FROM skills ORDER BY id DESC"
 );
 $skills = $stmt->fetchAll();
 
